@@ -71,6 +71,17 @@ func TestCIIFormats(t *testing.T) {
 		assert.Equal(t, xinvoice.ProfileIDPeppolBilling, out.ExchangedContext.BusinessContext.ID)
 	})
 
+	t.Run("XRechnung Skonto line break", func(t *testing.T) {
+		env := loadEnvelope(t, filepath.Join("test", "data", "convert", "invoice-skonto.json"))
+		inv, ok := env.Extract().(*bill.Invoice)
+		require.True(t, ok)
+		inv.SetAddons(append(inv.GetAddons(), xinvoice.CIIFormatXRechnung.Addons...)...)
+		require.NoError(t, env.Calculate())
+		out, err := cii.ExportInvoice(env, cii.WithFormat(xinvoice.CIIFormatXRechnung))
+		require.NoError(t, err)
+		assert.Equal(t, "#SKONTO#TAGE=10#PROZENT=3.00#BASISBETRAG=1043.40#\r\n#SKONTO#TAGE=30#PROZENT=2.00#BASISBETRAG=1043.40#\nZahlbar innerhalb von 60 Tagen netto", out.Transaction.Settlement.PaymentTerms[0].Description)
+	})
+
 	t.Run("XRechnung found by its identifiers", func(t *testing.T) {
 		f := cii.FindFormat(xinvoice.CustomizationIDXRechnung, xinvoice.ProfileIDPeppolBilling)
 		require.NotNil(t, f)

@@ -67,6 +67,14 @@ func TestConvertGolden(t *testing.T) {
 				xinvoice.FormatXRechnungCII,
 			},
 		},
+		{
+			// Skonto lines in the payment terms (BR-DE-18).
+			file: "invoice-skonto.json",
+			formats: []cbc.Key{
+				xinvoice.FormatXRechnungUBL,
+				xinvoice.FormatXRechnungCII,
+			},
+		},
 	}
 
 	for _, tc := range cases {

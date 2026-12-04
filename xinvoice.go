@@ -254,6 +254,9 @@ func buildUBL(env *gobl.Envelope, f *Format) (*ubl.Invoice, error) {
 		return nil, fmt.Errorf("converting to UBL: %w", err)
 	}
 	f.applyUBL(out)
+	if f.Key == FormatXRechnungUBL {
+		skontoUBL(out)
+	}
 	return out, nil
 }
 
@@ -272,6 +275,9 @@ func buildCII(env *gobl.Envelope, f *Format) (*cii.Invoice, error) {
 	}
 	if inv, ok := env.Extract().(*bill.Invoice); ok && zugferd.V2.In(inv.GetAddons()...) {
 		zugferdShipTo(inv, out)
+	}
+	if inv, ok := env.Extract().(*bill.Invoice); ok && f.Key == FormatXRechnungCII {
+		skontoCII(inv, out)
 	}
 	f.applyCII(out)
 	return out, nil
