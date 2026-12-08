@@ -10,7 +10,13 @@
   "issue_date": "2025-04-03",
   "currency": "EUR",
   "ordering": {
-    "code": "04011000-12345-67"
+    "code": "04011000-12345-67",
+    "projects": [
+      {
+        "code": "PR12345678",
+        "description": "Sambox rollout"
+      }
+    ]
   },
   "supplier": {
     "name": "Rheinland Technologies GmbH",
@@ -87,7 +93,8 @@
       "item": {
         "name": "Sambox services",
         "price": "145.00",
-        "unit": "one"
+        "unit": "one",
+        "origin": "DE"
       },
       "taxes": [
         {

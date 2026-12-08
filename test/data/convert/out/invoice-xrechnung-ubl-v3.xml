@@ -7,6 +7,9 @@
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
   <cbc:BuyerReference>04011000-12345-67</cbc:BuyerReference>
+  <cac:ProjectReference>
+    <cbc:ID>PR12345678</cbc:ID>
+  </cac:ProjectReference>
   <cac:AccountingSupplierParty>
     <cac:Party>
       <cbc:EndpointID schemeID="9930">DE879558966</cbc:EndpointID>
@@ -122,6 +125,9 @@
     <cbc:LineExtensionAmount currencyID="EUR">1740.00</cbc:LineExtensionAmount>
     <cac:Item>
       <cbc:Name>Sambox services</cbc:Name>
+      <cac:OriginCountry>
+        <cbc:IdentificationCode>DE</cbc:IdentificationCode>
+      </cac:OriginCountry>
       <cac:ClassifiedTaxCategory>
         <cbc:ID>S</cbc:ID>
         <cbc:Percent>19</cbc:Percent>
