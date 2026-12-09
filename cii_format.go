@@ -44,6 +44,7 @@ var CIIFormatXRechnung = cii.Format{
 	Addons:      []cbc.Key{xrechnung.V3},
 	VESID:       vesIDXRechnungCII,
 	Attachments: true,
+	ExportFuncs: []cii.ExportFunc{exportSkontoCII},
 }
 
 // CIIFormatZUGFeRD is the gobl.cii format for the ZUGFeRD EN 16931

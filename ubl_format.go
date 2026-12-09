@@ -30,6 +30,7 @@ var UBLFormatXRechnung = ubl.Format{
 		Invoice:    "de.xrechnung:ubl-invoice:3.0.2",
 		CreditNote: "de.xrechnung:ubl-creditnote:3.0.2",
 	},
+	ExportFuncs: []ubl.ExportFunc{exportSkontoUBL},
 }
 
 func init() {
