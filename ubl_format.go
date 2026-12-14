@@ -1,6 +1,9 @@
 package xinvoice
 
 import (
+	"strings"
+
+	"github.com/invopop/gobl"
 	"github.com/invopop/gobl.de.xinvoice/addon/xrechnung"
 	ubl "github.com/invopop/gobl.ubl"
 	"github.com/invopop/gobl/bill"
@@ -30,9 +33,28 @@ var UBLFormatXRechnung = ubl.Format{
 		Invoice:    "de.xrechnung:ubl-invoice:3.0.2",
 		CreditNote: "de.xrechnung:ubl-creditnote:3.0.2",
 	},
-	ExportFuncs: []ubl.ExportFunc{exportSkontoUBL},
+	ExportFuncs: []ubl.ExportFunc{exportXRechnungUBL},
 }
 
 func init() {
 	ubl.RegisterFormats(UBLFormatXRechnung)
+}
+
+// exportXRechnungUBL applies the XRechnung rules to an exported invoice.
+func exportXRechnungUBL(_ *ubl.Format, _ *gobl.Envelope, doc ubl.Document) error {
+	if out, ok := doc.(*ubl.Invoice); ok && out.PaymentTerms != nil {
+		out.PaymentTerms.Note = skontoLineBreak(out.PaymentTerms.Note)
+	}
+	return nil
+}
+
+// skontoLineBreak adds the line break BR-DE-18 requires after a final
+// Skonto line.
+func skontoLineBreak(note string) string {
+	lines := strings.Split(note, "\n")
+	last := strings.TrimSpace(lines[len(lines)-1])
+	if strings.HasPrefix(last, "#SKONTO#") && strings.HasSuffix(last, "#") {
+		return note + "\n"
+	}
+	return note
 }
