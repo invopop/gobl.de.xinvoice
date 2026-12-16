@@ -60,6 +60,10 @@ func TestSchematron(t *testing.T) {
 			xinvoice.FormatXRechnungUBL,
 			xinvoice.FormatXRechnungCII,
 		}},
+		{"invoice-skonto.json", []cbc.Key{
+			xinvoice.FormatXRechnungUBL,
+			xinvoice.FormatXRechnungCII,
+		}},
 	}
 
 	for _, tc := range cases {
