@@ -254,6 +254,11 @@ func buildUBL(env *gobl.Envelope, f *Format) (*ubl.Invoice, error) {
 		return nil, fmt.Errorf("converting to UBL: %w", err)
 	}
 	f.applyUBL(out)
+	if f.Key == FormatXRechnungUBL {
+		if err := exportXRechnungUBL(nil, env, out); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
 }
 
@@ -274,6 +279,11 @@ func buildCII(env *gobl.Envelope, f *Format) (*cii.Invoice, error) {
 		zugferdShipTo(inv, out)
 	}
 	f.applyCII(out)
+	if f.Key == FormatXRechnungCII {
+		if err := exportXRechnungCII(nil, env, out); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
 }
 

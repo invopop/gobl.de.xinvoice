@@ -10,7 +10,9 @@ import (
 	"time"
 
 	xinvoice "github.com/invopop/gobl.de.xinvoice"
+	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/convert"
 	"github.com/invopop/phorm"
 	"github.com/stretchr/testify/require"
 )
@@ -58,6 +60,10 @@ func TestSchematron(t *testing.T) {
 			xinvoice.FormatXRechnungUBL,
 			xinvoice.FormatXRechnungCII,
 		}},
+		{"invoice-skonto.json", []cbc.Key{
+			xinvoice.FormatXRechnungUBL,
+			xinvoice.FormatXRechnungCII,
+		}},
 	}
 
 	for _, tc := range cases {
@@ -67,19 +73,49 @@ func TestSchematron(t *testing.T) {
 				doc, err := xinvoice.Convert(env, format)
 				require.NoError(t, err)
 
-				resp, err := client.ValidateXml(context.Background(), &phorm.ValidateXmlRequest{
-					Vesid:      doc.VESID,
-					XmlContent: doc.Data,
-				})
-				require.NoError(t, err)
-
-				if !resp.Success {
-					results, err := json.MarshalIndent(resp.Results, "", "  ")
-					require.NoError(t, err)
-					t.Fatalf("not valid against %s:\n%s", doc.VESID, results)
-				}
+				requireValid(t, client, doc.VESID, doc.Data)
 			})
 		}
+	}
+
+	// The XRechnung rules are export functions of the registered formats,
+	// which the GOBL convert register exports with.
+	for _, tc := range []struct {
+		key    cbc.Key
+		addons []cbc.Key
+		vesID  func(doc any) string
+	}{
+		{xinvoice.KeyXRechnungUBL, xinvoice.UBLFormatXRechnung.Addons, xinvoice.UBLFormatXRechnung.VESID},
+		{xinvoice.KeyXRechnungCII, xinvoice.CIIFormatXRechnung.Addons, func(any) string { return xinvoice.CIIFormatXRechnung.VESID }},
+	} {
+		t.Run("invoice-skonto.json as "+tc.key.String(), func(t *testing.T) {
+			env := loadEnvelope(t, filepath.Join("test", "data", "convert", "invoice-skonto.json"))
+			inv, ok := env.Extract().(*bill.Invoice)
+			require.True(t, ok)
+			inv.SetAddons(append(inv.GetAddons(), tc.addons...)...)
+			require.NoError(t, env.Calculate())
+
+			out, err := convert.Export(env, tc.key)
+			require.NoError(t, err)
+			requireValid(t, client, tc.vesID(inv), out.Data)
+		})
+	}
+}
+
+// requireValid fails the test unless the document is valid against the
+// rule set.
+func requireValid(t *testing.T, client *phorm.Client, vesID string, data []byte) {
+	t.Helper()
+	resp, err := client.ValidateXml(context.Background(), &phorm.ValidateXmlRequest{
+		Vesid:      vesID,
+		XmlContent: data,
+	})
+	require.NoError(t, err)
+
+	if !resp.Success {
+		results, err := json.MarshalIndent(resp.Results, "", "  ")
+		require.NoError(t, err)
+		t.Fatalf("not valid against %s:\n%s", vesID, results)
 	}
 }
 

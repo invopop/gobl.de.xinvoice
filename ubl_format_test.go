@@ -92,6 +92,15 @@ func TestUBLFormatXRechnung(t *testing.T) {
 		assert.Equal(t, xinvoice.KeyXRechnungUBL, f.Key)
 	})
 
+	t.Run("Skonto line break", func(t *testing.T) {
+		env := loadEnvelope(t, filepath.Join("test", "data", "convert", "invoice-skonto.json"))
+		doc, err := ubl.Export(env, ubl.WithFormat(xinvoice.UBLFormatXRechnung))
+		require.NoError(t, err)
+		out, ok := doc.(*ubl.Invoice)
+		require.True(t, ok)
+		assert.Equal(t, "#SKONTO#TAGE=10#PROZENT=3.00#BASISBETRAG=1043.40#\r\n#SKONTO#TAGE=30#PROZENT=2.00#BASISBETRAG=1043.40#\n", out.PaymentTerms.Note)
+	})
+
 	t.Run("VESIDs", func(t *testing.T) {
 		env := loadUBLEnvelope(t, "xrechnung/invoice-xr-minimal.json")
 		inv, ok := env.Extract().(*bill.Invoice)

@@ -1,6 +1,8 @@
 package xinvoice
 
 import (
+	"strings"
+
 	"github.com/invopop/gobl"
 	cii "github.com/invopop/gobl.cii"
 	"github.com/invopop/gobl.de.xinvoice/addon/xrechnung"
@@ -44,6 +46,7 @@ var CIIFormatXRechnung = cii.Format{
 	Addons:      []cbc.Key{xrechnung.V3},
 	VESID:       vesIDXRechnungCII,
 	Attachments: true,
+	ExportFuncs: []cii.ExportFunc{exportXRechnungCII},
 }
 
 // CIIFormatZUGFeRD is the gobl.cii format for the ZUGFeRD EN 16931
@@ -136,4 +139,25 @@ func zugferdShipTo(inv *bill.Invoice, out *cii.Invoice) {
 		return
 	}
 	out.Transaction.Delivery.Receiver = cii.NewDeliveryParty(inv.Customer)
+}
+
+// exportXRechnungCII applies the XRechnung rules to an exported invoice.
+func exportXRechnungCII(_ *cii.Format, env *gobl.Envelope, doc cii.Document) error {
+	inv, ok := env.Extract().(*bill.Invoice)
+	out, ok2 := doc.(*cii.Invoice)
+	if !ok || !ok2 || inv.Payment == nil || inv.Payment.Terms == nil || out.Transaction == nil || out.Transaction.Settlement == nil {
+		return nil
+	}
+	notes := inv.Payment.Terms.Notes
+	fixed := skontoLineBreak(notes)
+	if fixed == notes {
+		return nil
+	}
+	for _, t := range out.Transaction.Settlement.PaymentTerms {
+		// The base export appends a due date's notes after ". ".
+		if rest, found := strings.CutPrefix(t.Description, notes); found {
+			t.Description = fixed + strings.TrimPrefix(rest, ". ")
+		}
+	}
+	return nil
 }
