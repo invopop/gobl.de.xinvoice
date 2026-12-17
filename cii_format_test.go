@@ -79,7 +79,7 @@ func TestCIIFormats(t *testing.T) {
 		require.NoError(t, env.Calculate())
 		out, err := cii.ExportInvoice(env, cii.WithFormat(xinvoice.CIIFormatXRechnung))
 		require.NoError(t, err)
-		assert.Equal(t, "#SKONTO#TAGE=10#PROZENT=3.00#BASISBETRAG=1043.40#\r\n#SKONTO#TAGE=30#PROZENT=2.00#BASISBETRAG=1043.40#\nZahlbar innerhalb von 60 Tagen netto", out.Transaction.Settlement.PaymentTerms[0].Description)
+		assert.Equal(t, "#SKONTO#TAGE=10#PROZENT=3.00#BASISBETRAG=1043.40#\r\n#SKONTO#TAGE=30#PROZENT=2.00#BASISBETRAG=1043.40#\r\nZahlbar innerhalb von 60 Tagen netto", out.Transaction.Settlement.PaymentTerms[0].Description)
 	})
 
 	t.Run("XRechnung found by its identifiers", func(t *testing.T) {
