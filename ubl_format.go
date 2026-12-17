@@ -49,12 +49,15 @@ func exportXRechnungUBL(_ *ubl.Format, _ *gobl.Envelope, doc ubl.Document) error
 }
 
 // skontoLineBreak adds the line break BR-DE-18 requires after a final
-// Skonto line.
+// Skonto line, as CRLF when the note already separates its lines with CRLF.
 func skontoLineBreak(note string) string {
 	lines := strings.Split(note, "\n")
 	last := strings.TrimSpace(lines[len(lines)-1])
-	if strings.HasPrefix(last, "#SKONTO#") && strings.HasSuffix(last, "#") {
-		return note + "\n"
+	if !strings.HasPrefix(last, "#SKONTO#") || !strings.HasSuffix(last, "#") {
+		return note
 	}
-	return note
+	if strings.Contains(note, "\r\n") {
+		return note + "\r\n"
+	}
+	return note + "\n"
 }
